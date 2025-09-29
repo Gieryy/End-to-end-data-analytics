@@ -1,0 +1,8 @@
+[
+    {"id": 1, "name": "John Doe", "department": "Engineering", "salary": 75000},
+    {"id": 2, "name": "Jane Smith", "department": "Marketing", "salary": 65000},
+    {"id": 3, "name": "Bob Johnson", "department": "Sales", "salary": 55000},
+    {"id": 4, "name": "Alice Williams", "department": "Engineering", "salary": 80000},
+    {"id": 5, "name": "Tom Hanks", "department": "Marketing", "salary": 70000}
+]
+

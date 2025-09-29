@@ -1,0 +1,67 @@
+services:
+  spark-master:
+    build: 
+      context: .
+      dockerfile: Dockerfile.spark
+    image: bitnami/spark:latest
+    container_name: spark-master
+    user: root
+    ports:
+      - '8080:8080'
+      - '7077:7077'
+    volumes:
+      - ./src/test.py:/opt/bitnami/spark/test.py
+      - ./src/spark-analytics.py:/opt/bitnami/spark/spark-analytics.py
+    depends_on:
+      - postgres
+    environment:  
+      - SPARK_MODE=master
+      - SPARK_RPC_AUTHENTICATION_ENABLED=no
+      - SPARK_RPC_ENCRYPTION_ENABLED=no
+      - SPARK_LOCAL_STORAGE_ENCRYPTION_ENABLED=no
+      - SPARK_SSL_ENABLED=no
+      - SPARK_USER=spark
+    networks:
+      - sparknet
+
+  spark-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.spark
+    image: bitnami/spark:latest
+    depends_on:
+      - spark-master
+    ports:
+      - "8081:8081"
+    container_name: spark-worker
+    environment:
+      - SPARK_MODE=worker
+      - SPARK_MASTER_URL=spark://spark-master:7077
+      - SPARK_WORKER_MEMORY=1G      
+      - SPARK_WORKER_CORES=1
+      - SPARK_RPC_AUTHENTICATION_ENABLED=no
+      - SPARK_RPC_ENCRYPTION_ENABLED=no
+      - SPARK_LOCAL_STORAGE_ENCRYPTION_ENABLED=no
+      - SPARK_SSL_ENABLED=no
+      - SPARK_USER=spark
+      
+
+  postgres:
+    image: postgres:14
+    ports:
+      - '5431:5432'
+    container_name: postgres-container
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=dvdrental
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - sparknet
+
+volumes:
+  pgdata:
+
+networks:
+  sparknet:
